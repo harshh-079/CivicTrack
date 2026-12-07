@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicTrack — Smart Issue Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="nav-logo">
+      <div class="pulse-icon"></div>
+      <h1>CIVIC<span>TRACK</span></h1>
+    </div>
+    <button id="backBtn" onclick="goBack()" style="display:none;align-items:center;gap:7px;padding:8px 16px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:500;font-size:13px;cursor:pointer;transition:all 0.2s;white-space:nowrap;" onmouseover="this.style.borderColor='var(--amber)';this.style.color='var(--amber)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
+      ← Back
+    </button>
+  </div>
+  <div id="nav-right-section" style="display:flex;align-items:center;gap:12px;">
+    <div id="user-info" style="display:none;flex-direction:column;align-items:flex-end;gap:2px;">
+      <div id="username-display" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:0.5px;"></div>
+      <div id="role-display" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;"></div>
+    </div>
+    <button id="auth-btn" onclick="resetLoginPage(); showPage('login')" style="padding:9px 22px;font-size:13px;background:var(--amber);color:#000;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:all 0.2s;">🔐 Login</button>
+  </div>
+</nav>
+
+<!-- Back bar - sits below nav, only visible when navigated -->
+
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon">✅</div>
+  <div class="toast-text">
+    <div class="toast-title" id="toast-title">Complaint Submitted!</div>
+    <div class="toast-sub" id="toast-sub">Tracking ID: #CP-2024-0042</div>
+  </div>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <div class="home-wrap">
+    <div style="text-align:center; max-width:860px; width:100%;">
+      <div class="hero-badge" style="display:inline-flex; margin-bottom:28px;">
+        <span>🏙</span> Smart City Initiative
+      </div>
+      <h1 class="hero-title home-hero-title">
+        <span class="line-dim">YOUR CITY.</span><br>
+        <span class="line-accent">YOUR VOICE.</span><br>
+        RESOLVED.
+      </h1>
+      <p class="hero-desc" style="max-width:560px; margin:0 auto 40px; font-size:17px;">
+        Report civic issues — potholes, garbage, broken streetlights, water leaks — and track their resolution in real time. Every complaint gets a unique ID. No more shouting into the void.
+      </p>
+      <div class="hero-actions" style="justify-content:center; margin-bottom:52px;">
+        <button class="btn-primary" onclick="guardedNav('submit')">
+          📍 Report an Issue
+        </button>
+        <button class="btn-ghost" onclick="guardedNav('dashboard')">
+          Track My Complaint →
+        </button>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="home-stats-bar">
+        <div class="home-stat-cell">
+          <div id="home-stat-total" class="home-stat-num" style="color:var(--amber);">0</div>
+          <div class="home-stat-lbl">Total Reports</div>
+        </div>
+        <div class="home-stat-cell">
+          <div id="home-stat-progress" class="home-stat-num" style="color:var(--cyan);">0</div>
+          <div class="home-stat-lbl">In Progress</div>
+        </div>
+        <div class="home-stat-cell">
+          <div id="home-stat-resolved" class="home-stat-num" style="color:var(--green);">0</div>
+          <div class="home-stat-lbl">Resolved</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUBMIT COMPLAINT PAGE ===== -->
+<div class="page" id="page-submit">
+  <div class="submit-page">
+    <div class="page-header">
+      <div class="page-tag">Report Issue</div>
+      <h2 class="page-title">FILE A COMPLAINT</h2>
+      <p class="page-subtitle">Every report is tracked, assigned, and resolved. You'll receive a unique tracking ID.</p>
+    </div>
+    <div class="form-grid">
+      <div>
+        <div class="form-card">
+          <div class="form-section-title"></div>
+          <div class="form-group">
+            <label>Complaint Title <span class="req">*</span></label>
+            <input type="text" id="complaintTitle" placeholder="e.g. Large pothole on MG Road near bus stop" />
+          </div>
+          <div class="form-group">
+            <label>Issue Category <span class="req">*</span></label>
+            <div class="category-grid">
+              <div class="cat-option">
+                <input type="radio" name="category" id="cat-road" value="road" checked>
+                <label class="cat-label" for="cat-road"><span class="cat-icon">🕳</span> Road & Potholes</label>
+              </div>
+              <div class="cat-option">
+                <input type="radio" name="category" id="cat-garbage" value="garbage">
+                <label class="cat-label" for="cat-garbage"><span class="cat-icon">🗑</span> Garbage & Sanitation</label>
+              </div>
+              <div class="cat-option">
+                <input type="radio" name="category" id="cat-water" value="water">
+                <label class="cat-label" for="cat-water"><span class="cat-icon">💧</span> Water & Drainage</label>
+              </div>
+              <div class="cat-option">
+                <input type="radio" name="category" id="cat-electricity" value="electricity">
+                <label class="cat-label" for="cat-electricity"><span class="cat-icon">⚡</span> Electricity & Lighting</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description <span class="req">*</span></label>
+            <textarea id="description" placeholder="Describe the issue in detail — how severe is it? When did it start? Who is affected?"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Location <span class="req">*</span></label>
+            <input type="text" id="location" placeholder="Street name, landmark, area, city" />
+          </div>
+        </div>
+        <div class="form-card" style="margin-top:20px">
+          <label> UPLOAD EVIDENCE</label>
+          <div class="upload-zone" id="uploadZone" ondragover="this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')">
+            <input type="file" accept="image/*" onchange="previewImage(event)">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text"><strong>Click to upload</strong> or drag and drop</div>
+            <div class="upload-subtext">PNG, JPG, WEBP up to 10MB</div>
+          </div>
+          <img id="imagePreview" alt="Preview" />
+        </div>
+        <button class="submit-btn" onclick="submitComplaint()">
+          🚀 Submit Complaint &amp; Get Tracking ID
+        </button>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="info-card">
+          <div class="info-card-title">⚙️ How It Works</div>
+          <div class="process-steps">
+            <div class="process-step">
+              <div class="step-num">01</div>
+              <div class="step-line"></div>
+              <div class="step-content">
+                <div class="step-title">Submit Report</div>
+                <div class="step-desc">Fill in the form with issue details and your location.</div>
+              </div>
+            </div>
+            <div class="process-step">
+              <div class="step-num">02</div>
+              <div class="step-line"></div>
+              <div class="step-content">
+                <div class="step-title">Get Tracking ID</div>
+                <div class="step-desc">Receive a unique ID to track your complaint status.</div>
+              </div>
+            </div>
+            <div class="process-step">
+              <div class="step-num">03</div>
+              <div class="step-line"></div>
+              <div class="step-content">
+                <div class="step-title">Admin Reviews</div>
+                <div class="step-desc">Our team validates and assigns the issue to the right department.</div>
+              </div>
+            </div>
+            <div class="process-step">
+              <div class="step-num">04</div>
+              <div class="step-line"></div>
+              <div class="step-content">
+                <div class="step-title">Issue Resolved</div>
+                <div class="step-desc">You're notified when the issue is fixed. Rate the resolution.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">📊 Category Stats</div>
+          <!-- Vertical Bar Chart -->
+          <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:12px;height:160px;margin-top:20px;padding:0 8px;border-bottom:1px solid var(--border);">
+
+            <!-- Road -->
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1;height:100%;">
+              <span id="count-road" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);font-weight:700;">0</span>
+              <div style="width:100%;height:100%;display:flex;align-items:flex-end;">
+                <div id="bar-road" style="width:100%;height:0%;background:linear-gradient(to top,var(--red),#ef444455);border-radius:5px 5px 0 0;transition:height 0.8s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 10px #ef444440;min-height:0px;"></div>
+              </div>
+            </div>
+
+            <!-- Garbage -->
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1;height:100%;">
+              <span id="count-garbage" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--amber);font-weight:700;">0</span>
+              <div style="width:100%;height:100%;display:flex;align-items:flex-end;">
+                <div id="bar-garbage" style="width:100%;height:0%;background:linear-gradient(to top,var(--amber),#f59e0b55);border-radius:5px 5px 0 0;transition:height 0.8s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 10px #f59e0b40;min-height:0px;"></div>
+              </div>
+            </div>
+
+            <!-- Water -->
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1;height:100%;">
+              <span id="count-water" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);font-weight:700;">0</span>
+              <div style="width:100%;height:100%;display:flex;align-items:flex-end;">
+                <div id="bar-water" style="width:100%;height:0%;background:linear-gradient(to top,var(--cyan),#06b6d455);border-radius:5px 5px 0 0;transition:height 0.8s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 10px #06b6d440;min-height:0px;"></div>
+              </div>
+            </div>
+
+            <!-- Electricity -->
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1;height:100%;">
+              <span id="count-electricity" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);font-weight:700;">0</span>
+              <div style="width:100%;height:100%;display:flex;align-items:flex-end;">
+                <div id="bar-electricity" style="width:100%;height:0%;background:linear-gradient(to top,var(--green),#10b98155);border-radius:5px 5px 0 0;transition:height 0.8s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 10px #10b98140;min-height:0px;"></div>
+              </div>
+            </div>
+
+          </div>
+          <!-- X-axis labels -->
+          <div style="display:flex;justify-content:space-around;padding:8px 8px 0;gap:12px;">
+            <span style="flex:1;text-align:center;font-size:10px;color:var(--muted);">🕳<br>Road</span>
+            <span style="flex:1;text-align:center;font-size:10px;color:var(--muted);">🗑<br>Garbage</span>
+            <span style="flex:1;text-align:center;font-size:10px;color:var(--muted);">💧<br>Water</span>
+            <span style="flex:1;text-align:center;font-size:10px;color:var(--muted);">⚡<br>Elec.</span>
+          </div>
+          <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:10px;font-family:'JetBrains Mono',monospace;letter-spacing:1px;">COMPLAINTS BY CATEGORY</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<div class="page" id="page-dashboard">
+  <div class="dashboard-page">
+    <div class="page-header">
+      <div class="page-tag">Complaint Tracker</div>
+      <h2 class="page-title">LIVE DASHBOARD</h2>
+      <p class="page-subtitle">Track all submitted complaints and their real-time resolution status.</p>
+    </div>
+
+    <div class="dash-grid">
+      <div class="metric-card total">
+        <div class="metric-icon">📋</div>
+        <div class="metric-value" id="dash-total">0</div>
+        <div class="metric-label">Total Complaints</div>
+        <div class="metric-change" id="dash-today">+0 today</div>
+      </div>
+      <div class="metric-card pending">
+        <div class="metric-icon">⏳</div>
+        <div class="metric-value" id="dash-pending">0</div>
+        <div class="metric-label">Pending</div>
+      </div>
+      <div class="metric-card progress">
+        <div class="metric-icon">🔧</div>
+        <div class="metric-value" id="dash-progress">0</div>
+        <div class="metric-label">In Progress</div>
+      </div>
+      <div class="metric-card resolved">
+        <div class="metric-icon">✅</div>
+        <div class="metric-value" id="dash-resolved">0</div>
+        <div class="metric-label">Resolved</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <span class="filter-label">FILTER:</span>
+      <div class="filter-chips">
+        <button class="chip active" onclick="filterComplaints('all', this)">All</button>
+        <button class="chip" onclick="filterComplaints('pending', this)">⏳ Pending</button>
+        <button class="chip" onclick="filterComplaints('in-progress', this)">🔧 In Progress</button>
+        <button class="chip" onclick="filterComplaints('resolved', this)">✅ Resolved</button>
+        <button class="chip" onclick="filterComplaints('road', this)">🕳 Road</button>
+        <button class="chip" onclick="filterComplaints('garbage', this)">🗑 Garbage</button>
+        <button class="chip" onclick="filterComplaints('water', this)">💧 Water</button>
+        <button class="chip" onclick="filterComplaints('electricity', this)">⚡ Electricity</button>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search ID or location..." oninput="searchComplaints(this.value)">
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">Complaint Records</span>
+        <span class="table-count" id="tableCount">0 complaints</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category</th>
+              <th>Title</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Progress</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="complaintTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PAGE ===== -->
+<div class="page" id="page-admin">
+  <div class="admin-page">
+    <div class="admin-header">
+      <div>
+        <div class="page-tag">Administrator Panel</div>
+        <h2 class="page-title">COMPLAINT MANAGER</h2>
+      </div>
+      <div class="admin-actions">
+        <button class="btn-danger" onclick="deleteSelected()">🗑 Delete Selected</button>
+        <button class="btn-success" onclick="exportReport()">📤 Export Report</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div>
+        <div class="table-card">
+          <div class="table-header">
+            <span class="table-title">All Complaints</span>
+            <span class="table-count" id="adminTableCount">0 total</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" class="admin-chk" id="selectAllChk" onclick="toggleSelectAll(this)"></th>
+                  <th>ID</th>
+                  <th>Category</th>
+                  <th>Title</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="update-section">
+          <div class="update-section-title">🛠 Update Status <span id="selectedId" style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:auto">#CP-2024-0001</span></div>
+          
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px; color:var(--muted); margin-bottom:8px;">Selected Complaint</label>
+            <div style="padding:12px; background:var(--bg); border-radius:8px; border:1px solid var(--border); font-size:13px;" id="selectedComplaintTitle">
+              Large pothole blocking traffic on MG Road
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px; color:var(--muted); margin-bottom:8px;">Change Status</label>
+            <div class="status-selector">
+              <label class="status-option" onclick="selectStatus(this)">
+                <input type="radio" name="newStatus" value="pending">
+                <div class="status-opt-dot" style="background:var(--amber)"></div>
+                <span class="status-option-label">⏳ Pending</span>
+              </label>
+              <label class="status-option selected" onclick="selectStatus(this)">
+                <input type="radio" name="newStatus" value="in-progress" checked>
+                <div class="status-opt-dot" style="background:#8b5cf6"></div>
+                <span class="status-option-label">🔧 In Progress</span>
+              </label>
+              <label class="status-option" onclick="selectStatus(this)">
+                <input type="radio" name="newStatus" value="resolved">
+                <div class="status-opt-dot" style="background:var(--green)"></div>
+                <span class="status-option-label">✅ Resolved</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label style="font-size:12px; color:var(--muted);">Admin Remarks</label>
+            <textarea id="adminRemarks" placeholder="Add notes, team assigned, or resolution details..." style="min-height:80px; font-size:13px;"></textarea>
+          </div>
+
+          <button class="submit-btn" onclick="updateStatus()" style="margin-top:4px; font-size:14px;">
+            ⚡ Update Complaint Status
+          </button>
+
+          <!-- Evidence Image -->
+          <div id="evidenceSection" style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);display:none;">
+            <div class="info-card-title" style="font-size:13px;margin-bottom:12px;">📸 Submitted Evidence</div>
+            <img id="evidenceImg" src="" alt="Evidence" style="width:100%;border-radius:10px;border:1px solid var(--border);object-fit:cover;max-height:220px;cursor:pointer;" onclick="openImageFullscreen(this.src)" title="Click to view fullscreen"/>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',monospace;text-align:center;">Click image to view fullscreen</div>
+          </div>
+          <div id="noEvidenceSection" style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);display:none;">
+            <div class="info-card-title" style="font-size:13px;margin-bottom:12px;">📸 Submitted Evidence</div>
+            <div id="noEvidenceMsg" style="padding:24px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;text-align:center;color:var(--muted);font-size:13px;">No image submitted for this complaint.</div>
+          </div>
+
+          <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">
+            <div class="info-card-title" style="font-size:13px; margin-bottom:14px;">📅 Activity Timeline</div>
+            <div class="timeline" id="activityTimeline">
+              <div style="color:var(--muted); font-size:13px; padding:12px 0;">Select a complaint to view its timeline.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="page" id="page-login">
+  <div class="login-page">
+    <div class="login-box" style="max-width:460px;">
+      <div class="login-icon">🏙</div>
+
+      <div id="panel-signin">
+        <h2 class="login-title" style="margin-bottom:6px;">WELCOME BACK</h2>
+        <p class="login-sub">Sign in to report issues or manage complaints.</p>
+        <div class="role-toggle" style="margin-top:20px;">
+          <button class="role-btn active" onclick="switchRole('citizen', this)">👤 Citizen</button>
+          <button class="role-btn" onclick="switchRole('admin', this)">🛡 Admin</button>
+        </div>
+        <div class="login-card">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter your username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password" />
+          </div>
+          <button class="submit-btn" onclick="handleLogin()" style="font-size:14px;margin-top:4px;" id="loginBtn">
+            🔐 Sign In
+          </button>
+          <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted);">
+            No account? <span style="color:var(--amber);cursor:pointer;" onclick="switchAuthTab('register')">Register here →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER PANEL -->
+      <div id="panel-register" style="display:none;">
+        <h2 class="login-title" style="margin-bottom:6px;">CREATE ACCOUNT</h2>
+        <p class="login-sub">Join CivicTrack and start reporting civic issues.</p>
+        <div class="login-card" style="margin-top:20px;">
+          <div class="form-group">
+            <label>Username <span class="req">*</span></label>
+            <input type="text" id="regUsername" placeholder="Choose a username (min 3 chars)" />
+          </div>
+          <div class="form-group">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" id="regEmail" placeholder="your@email.com" oninput="onEmailInput(this)" autocomplete="email" />
+            <div id="emailHint" style="font-size:11px;margin-top:4px;min-height:16px;transition:color 0.2s;"></div>
+          </div>
+          <div class="form-group">
+            <label>Password <span class="req">*</span></label>
+            <input type="password" id="regPassword" placeholder="Min 4 characters" />
+          </div>
+          <div class="form-group">
+            <label>Confirm Password <span class="req">*</span></label>
+            <input type="password" id="regConfirm" placeholder="Repeat your password" />
+          </div>
+          <button class="submit-btn" onclick="handleRegister()" style="font-size:14px;margin-top:4px;" id="registerBtn">
+            🚀 Create Account
+          </button>
+          <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted);">
+            Already have an account? <span style="color:var(--amber);cursor:pointer;" onclick="switchAuthTab('signin')">Sign in →</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/script.js"></script>
+</body>
